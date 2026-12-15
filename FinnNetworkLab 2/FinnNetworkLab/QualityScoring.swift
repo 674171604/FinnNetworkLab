@@ -13,6 +13,16 @@ struct QualityScore: Codable {
     let coverage: Double
     let dimensions: [ScoreDimension]
     let warning: String
+    var grade: String {
+        guard let total else { return "未评级" }
+        switch total {
+        case 90...100: return "S · 卓越"
+        case 80..<90: return "A · 优秀"
+        case 70..<80: return "B · 良好"
+        case 60..<70: return "C · 一般"
+        default: return "D · 较差"
+        }
+    }
 }
 
 enum QualityScoring {
@@ -37,10 +47,11 @@ enum QualityScoring {
         let coverage = measured.reduce(0) { $0 + $1.weight }
         let weighted = measured.reduce(0.0) { $0 + Double($1.points ?? 0) * $1.weight }
         // Do not pretend a partial test has the same validity as a complete one.
-        let score = coverage >= 0.50 ? clamp(weighted / coverage) : nil
+        let validPath = path.exitChanged == false && !path.proxySettingsChanged
+        let score = coverage >= 0.60 && validPath && median != nil ? clamp(weighted / coverage) : nil
         let warning = path.exitChanged == true || path.proxySettingsChanged
             ? "出口或代理配置变化：本轮评分不可直接用于节点排名"
-            : (coverage < 0.80 ? "部分维度未测，分数为已测指标归一化结果" : "启发式评分，非第三方认证结果")
+            : (path.exitChanged == nil ? "出口复核未完成，不生成综合分" : coverage < 0.60 ? "有效指标不足，不生成综合分" : coverage < 0.80 ? "部分维度未测，分数为已测指标归一化结果" : "启发式评分，非第三方认证结果")
         return QualityScore(total: score, coverage: coverage, dimensions: dims, warning: warning)
     }
 }
