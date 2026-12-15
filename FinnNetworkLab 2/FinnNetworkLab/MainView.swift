@@ -104,9 +104,12 @@ struct MainView: View {
                             Text("\(sample.asn)  ·  \(sample.isp)").foregroundStyle(.secondary)
                         }.frame(maxWidth: .infinity, alignment: .leading)
                         VStack(alignment: .center, spacing: 5) {
-                            Text("网络质量").foregroundStyle(.secondary)
-                            Text("\(sample.score)").font(.system(size: 60, weight: .semibold, design: .rounded)).contentTransition(.numericText())
-                            Text("/ 100 · 试验性评分").font(.caption).foregroundStyle(.secondary)
+                            Text("综合网络评分").foregroundStyle(.secondary)
+                            Text(sample.qualityScoreV2?.total.map { String($0) } ?? "—").font(.system(size: 60, weight: .semibold, design: .rounded)).contentTransition(.numericText())
+                            Text(sample.qualityScoreV2?.grade ?? "未评级").font(.headline)
+                            if let quality = sample.qualityScoreV2 {
+                                Text("覆盖率 \(Int((quality.coverage * 100).rounded()))% · 满分 100").font(.caption).foregroundStyle(.secondary)
+                            }
                         }.frame(width: 205)
                     }.padding(24).glassPanel()
                     HStack(spacing: 12) {
@@ -251,7 +254,7 @@ struct MainView: View {
                 TableColumn("名称", value: \.label)
                 TableColumn("出口 IP", value: \.ip)
                 TableColumn("地区", value: \.country)
-                TableColumn("评分") { item in Text("\(item.score)").monospacedDigit() }
+                TableColumn("评分") { item in Text(item.qualityScoreV2?.total.map { String($0) } ?? "—").monospacedDigit() }
                 TableColumn("延迟") { item in Text(item.latencyMedian.map { String(format:"%.0f ms",$0) } ?? "—") }
                 TableColumn("下载") { item in Text(item.downloadMbps.map { String(format:"%.1f Mbps",$0) } ?? "—") }
             }
