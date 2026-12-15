@@ -53,29 +53,56 @@ actor IdentityAuditor {
     private func fetch(_ urlString: String) async throws -> Data {
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         var request = URLRequest(url: url)
+        request.setValue("no-cache, no-store", forHTTPHeaderField: "Cache-Control")
         request.setValue("application/json, text/plain", forHTTPHeaderField: "Accept")
         let (data, response) = try await session.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return data
     }
-    func run() async -> IdentityAudit {
+    private func source0() async -> IdentityEvidence {
         var records: [IdentityEvidence] = []
         do {
             let data = try await fetch("https://ipwho.is/")
             let value = try JSONDecoder().decode(IPIdentity.self, from: data)
             records.append(.init(source: "ipwho.is", ip: value.ip, country: value.country, city: value.city, asn: value.connection?.asn.map { "AS\($0)" }, organization: value.connection?.isp ?? value.connection?.org, error: nil))
         } catch { records.append(.init(source: "ipwho.is", ip: nil, country: nil, city: nil, asn: nil, organization: nil, error: error.localizedDescription)) }
+        return records[0]
+    }
+    private func source1() async -> IdentityEvidence {
+        var records: [IdentityEvidence] = []
         do {
             let data = try await fetch("https://ipapi.co/json/")
             let value = try JSONDecoder().decode(IPAPIResponse.self, from: data)
             records.append(.init(source: "ipapi.co", ip: value.ip, country: value.country_name, city: value.city, asn: value.asn, organization: value.org, error: nil))
         } catch { records.append(.init(source: "ipapi.co", ip: nil, country: nil, city: nil, asn: nil, organization: nil, error: error.localizedDescription)) }
+        return records[0]
+    }
+    private func source2() async -> IdentityEvidence {
+        var records: [IdentityEvidence] = []
         do {
             let data = try await fetch("https://www.cloudflare.com/cdn-cgi/trace")
             let value = CloudflareTrace(String(decoding: data, as: UTF8.self))
             records.append(.init(source: "Cloudflare Trace", ip: value.ip, country: value.country, city: nil, asn: nil, organization: nil, error: nil))
         } catch { records.append(.init(source: "Cloudflare Trace", ip: nil, country: nil, city: nil, asn: nil, organization: nil, error: error.localizedDescription)) }
-        let ips = records.compactMap(\.ip).filter { !$0.isEmpty }
+        return records[0]
+    }
+    private struct Address: Decodable { let ip: String }
+    private func address(_ url: String, name: String) async -> IdentityEvidence {
+        do {
+            let data = try await fetch(url)
+            let v = try JSONDecoder().decode(Address.self, from: data)
+            return .init(source: name, ip: v.ip, country: nil, city: nil, asn: nil, organization: nil, error: nil)
+        } catch { return .init(source: name, ip: nil, country: nil, city: nil, asn: nil, organization: nil, error: error.localizedDescription) }
+    }
+    func run() async -> IdentityAudit {
+        var records: [IdentityEvidence] = []
+        async let a = source0()
+        async let b = source1()
+        async let c = source2()
+        async let d = address("https://api.ipify.org?format=json", name: "IPv4 · ipify")
+        async let e = address("https://api6.ipify.org?format=json", name: "IPv6 · ipify")
+        records = await [a,b,c,d,e]
+        let ips = records.filter { !$0.source.contains("ipify") }.compactMap(\.ip).filter { !$0.isEmpty }
         let distinct = Set(ips)
         let agreement: String
         let confidence: Int
