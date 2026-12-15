@@ -8,10 +8,10 @@ import SwiftUI
     @Published var latest: Sample?
     @Published var errorMessage: String?
     @Published var settings = TestSettings()
-    private let engine = NetworkEngine()
-    private let auditor = IdentityAuditor()
-    private let intelligence = IPIntelligence()
-    private let classifier = IPClassifier()
+    @Published var liveIdentity: IdentityEvidence?
+    @Published var liveAudit: IdentityAudit?
+    @Published var previousIP: String?
+    @Published var liveLatencies: [Double] = []
     private var storeURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         return base.appendingPathComponent("FinnNetworkLab", isDirectory: true).appendingPathComponent("history.json")
@@ -29,20 +29,33 @@ import SwiftUI
     }
     func test() {
         guard !running else { return }
+        previousIP = latest?.ip ?? history.first?.ip
+        latest = nil; liveIdentity = nil; liveAudit = nil; liveLatencies = []
         running = true; errorMessage = nil
         Task {
             defer { running = false; progress = "准备就绪" }
+            let engine = NetworkEngine()
+            let intelligence = IPIntelligence()
+            let classifier = IPClassifier()
             do {
-                progress = "识别当前 HTTP 出口…"
+                progress = "重新连接并识别当前出口…"
                 let beforeProxy = PathInspector.snapshot()
-                let identity = try await engine.identity()
-                progress = "交叉验证三个 IP 数据源…"
-                let audit = await auditor.run()
+                let audit = await IdentityAuditor().run()
+                liveAudit = audit
+                guard let primary = audit.evidence.first(where: { $0.ip?.isEmpty == false }), let currentIP = primary.ip else { throw URLError(.cannotConnectToHost) }
+                let matching = audit.evidence.filter { $0.ip == currentIP }
+                let rich = IdentityEvidence(source: primary.source, ip: currentIP,
+                    country: matching.compactMap(\.country).first,
+                    city: matching.compactMap(\.city).first,
+                    asn: matching.compactMap(\.asn).first,
+                    organization: matching.compactMap(\.organization).first, error: nil)
+                liveIdentity = rich
+                progress = "出口已识别；检测响应时间…"
                 var samples: [Double] = []
                 let count = settings.probeCount
                 for index in 0..<count {
                     progress = "检测响应时间 \(index + 1)/\(count)…"
-                    if let latency = await engine.probe().latency { samples.append(latency) }
+                    if let latency = await engine.probe().latency { samples.append(latency); liveLatencies = samples }
                     try? await Task.sleep(for: .milliseconds(220))
                 }
                 progress = "检测下载吞吐与负载响应（最多 \(settings.downloadLimitMB) MB）…"
@@ -64,11 +77,12 @@ import SwiftUI
                 let jitter = gaps.isEmpty ? nil : gaps.reduce(0, +) / Double(gaps.count)
                 let rate = Double(samples.count) / Double(count)
                 let (score, note) = Scoring.score(latency: median, p95: p95, success: rate, speed: speed)
-                let result = Sample(label: "检测 #\(history.count + 1)", ip: identity.ip ?? "未知", country: identity.country ?? "未知", city: identity.city ?? "未知", isp: identity.connection?.isp ?? identity.connection?.org ?? "未知", asn: identity.connection?.asn.map { "AS\($0)" } ?? "未知", networkType: "未验证（需多源 ASN / 住宅数据库）", latencyMedian: median, latencyP95: p95, jitter: jitter, successRate: rate, downloadMbps: speed, score: score, scoreNote: note, pathNote: "URLSession HTTP 出口；不保证与浏览器、TUN、其他应用一致", probes: count)
+                let result = Sample(label: "检测 #\(history.count + 1)", ip: currentIP, country: rich.country ?? "未知", city: rich.city ?? "未知", isp: rich.organization ?? "未知", asn: rich.asn ?? "未知", networkType: "未验证（需多源 ASN / 住宅数据库）", latencyMedian: median, latencyP95: p95, jitter: jitter, successRate: rate, downloadMbps: speed, score: score, scoreNote: note, pathNote: "URLSession HTTP 出口；不保证与浏览器、TUN、其他应用一致", probes: count)
                 var audited = result
                 audited.identityAudit = audit
                 progress = "查询 IP 注册机构 RDAP 证据…"
-                if let verifiedIP = identity.ip, !verifiedIP.isEmpty {
+                if !currentIP.isEmpty {
+                    let verifiedIP = currentIP
                     async let registry = intelligence.lookup(ip: verifiedIP)
                     async let classification = classifier.lookup(ip: verifiedIP)
                     audited.registryEvidence = await registry
@@ -94,9 +108,10 @@ import SwiftUI
                     "评分沿用 v0.2 基线模型；新增指标尚未纳入评分，避免未经校准的权重。"
                 ]
                 progress = "复核出口 IP 与代理配置…"
-                let endIP = try? await engine.identity().ip
+                let endAudit = await IdentityAuditor().run()
+                let endIP = endAudit.evidence.first(where: { $0.source == primary.source })?.ip
                 let afterProxy = PathInspector.snapshot()
-                let pathAudit = PathInspector.evaluate(before: beforeProxy, after: afterProxy, first: identity.ip ?? "未知", last: endIP ?? nil)
+                let pathAudit = PathInspector.evaluate(before: beforeProxy, after: afterProxy, first: currentIP, last: endIP)
                 audited.pathAudit = pathAudit
                 audited.pathNote = pathAudit.status + "；系统代理：" + beforeProxy.mode
                 audited.qualityScoreV2 = QualityScoring.evaluate(
