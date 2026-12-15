@@ -271,12 +271,8 @@ struct MainView: View {
 
 private struct GlassPanel: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) {
-            content.glassEffect(.regular, in: .rect(cornerRadius: 18))
-        } else {
-            content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.10)))
-        }
+        content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.10)))
     }
 }
 private extension View { func glassPanel() -> some View { modifier(GlassPanel()) } }
