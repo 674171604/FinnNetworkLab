@@ -1,0 +1,19 @@
+name: FinnNetworkLab
+options:
+  bundleIdPrefix: pro.fshot
+  deploymentTarget:
+    macOS: '14.0'
+targets:
+  FinnNetworkLab:
+    type: application
+    platform: macOS
+    sources: [FinnNetworkLab]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: pro.fshot.FinnNetworkLab
+        SWIFT_VERSION: '5.9'
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Finn Network Lab
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: NO
+        CODE_SIGN_ENTITLEMENTS: FinnNetworkLab/FinnNetworkLab.entitlements
+        ENABLE_APP_SANDBOX: YES

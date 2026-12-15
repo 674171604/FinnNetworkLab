@@ -1,0 +1,46 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  65BDC4C2EBFCB052E71E1D4A = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+  77CA5B4C04ADFC67AAD4A682 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinnNetworkLabApp.swift; sourceTree = "<group>"; };
+  0CDF738ADA86821D6A48420F = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPAssessment.swift; sourceTree = "<group>"; };
+  9DC2B3D1B541EB3AA055C9CA = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPClassification.swift; sourceTree = "<group>"; };
+  A0564C0962514526FC5618C6 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPIntelligence.swift; sourceTree = "<group>"; };
+  A4F103CD08FF4C0445B7DC8B = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityAudit.swift; sourceTree = "<group>"; };
+  F45DBEA4023F79BA385EBBE4 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+  417ECE05388A24EF0A354B18 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+  062FCB86998B951C74E466DA = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkEngine.swift; sourceTree = "<group>"; };
+  41D5C72461D821DF43D7181E = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathAudit.swift; sourceTree = "<group>"; };
+  4E46BF5B883634C79E4BF165 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QualityScoring.swift; sourceTree = "<group>"; };
+  645EC79F22BEC5EFE970061D = { isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FinnNetworkLab.entitlements; sourceTree = "<group>"; };
+  F5BF48AA40CAD7891EB709FC = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FinnNetworkLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  D650EABE208C5202757B0DB0 = { isa = PBXBuildFile; fileRef = 65BDC4C2EBFCB052E71E1D4A; };
+  494B7954CBB8DFE50B082F75 = { isa = PBXBuildFile; fileRef = 77CA5B4C04ADFC67AAD4A682; };
+  83D5141E99B5C2940F136911 = { isa = PBXBuildFile; fileRef = 0CDF738ADA86821D6A48420F; };
+  8C0A6CB84E0CE118D763287F = { isa = PBXBuildFile; fileRef = 9DC2B3D1B541EB3AA055C9CA; };
+  DE1AACA89DEB8AA8F6BCAA90 = { isa = PBXBuildFile; fileRef = A0564C0962514526FC5618C6; };
+  2D2D3675EA7D96B465011CD2 = { isa = PBXBuildFile; fileRef = A4F103CD08FF4C0445B7DC8B; };
+  5EDB8E8FE728BAB5363345C9 = { isa = PBXBuildFile; fileRef = F45DBEA4023F79BA385EBBE4; };
+  E0FADF967BE69B1E9F5982E1 = { isa = PBXBuildFile; fileRef = 417ECE05388A24EF0A354B18; };
+  8B9EE731BF57624C64FE94C3 = { isa = PBXBuildFile; fileRef = 062FCB86998B951C74E466DA; };
+  FF2507FE610B535754C0387A = { isa = PBXBuildFile; fileRef = 41D5C72461D821DF43D7181E; };
+  E3EAC8F5195F38927E29DF53 = { isa = PBXBuildFile; fileRef = 4E46BF5B883634C79E4BF165; };
+  FAD58DE7366495DB4650CFEF = { isa = PBXGroup; children = (65BDC4C2EBFCB052E71E1D4A, 77CA5B4C04ADFC67AAD4A682, 0CDF738ADA86821D6A48420F, 9DC2B3D1B541EB3AA055C9CA, A0564C0962514526FC5618C6, A4F103CD08FF4C0445B7DC8B, F45DBEA4023F79BA385EBBE4, 417ECE05388A24EF0A354B18, 062FCB86998B951C74E466DA, 41D5C72461D821DF43D7181E, 4E46BF5B883634C79E4BF165, 645EC79F22BEC5EFE970061D, 86024CAD1E83101D97359D73); path = FinnNetworkLab; sourceTree = "<group>"; };
+  86024CAD1E83101D97359D73 = { isa = PBXGroup; children = (F5BF48AA40CAD7891EB709FC); name = Products; sourceTree = "<group>"; };
+  1629A0BB4117BEFC577EF28D = { isa = PBXGroup; children = (FAD58DE7366495DB4650CFEF); sourceTree = "<group>"; };
+  F2AB5FB218DA8B84623F4557 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (D650EABE208C5202757B0DB0, 494B7954CBB8DFE50B082F75, 83D5141E99B5C2940F136911, 8C0A6CB84E0CE118D763287F, DE1AACA89DEB8AA8F6BCAA90, 2D2D3675EA7D96B465011CD2, 5EDB8E8FE728BAB5363345C9, E0FADF967BE69B1E9F5982E1, 8B9EE731BF57624C64FE94C3, FF2507FE610B535754C0387A, E3EAC8F5195F38927E29DF53); runOnlyForDeploymentPostprocessing = 0; };
+  55B558C7EF820E6E00E5993B = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  42AEFBAE01D2DFD981F7DA7D = { isa = PBXNativeTarget; buildConfigurationList = 5BA2ED2C3D2E14E62AB7E756; buildPhases = (F2AB5FB218DA8B84623F4557, 55B558C7EF820E6E00E5993B); buildRules = (); dependencies = (); name = FinnNetworkLab; productName = FinnNetworkLab; productReference = F5BF48AA40CAD7891EB709FC; productType = "com.apple.product-type.application"; };
+  46F86FAA6BBF9AC94A7E4595 = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = { 42AEFBAE01D2DFD981F7DA7D = { CreatedOnToolsVersion = 16.0; }; }; }; buildConfigurationList = 117149896155EB71C4767884; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 1629A0BB4117BEFC577EF28D; productRefGroup = 86024CAD1E83101D97359D73; projectDirPath = ""; projectRoot = ""; targets = (42AEFBAE01D2DFD981F7DA7D); };
+  B1CC8FE5176142122794FE0A = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.9; DEBUG_INFORMATION_FORMAT = dwarf; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+  04B4BC04B31BF516654A484A = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.9; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
+  9295F0E992D28689955FBB7A = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = pro.fshot.FinnNetworkLab; PRODUCT_NAME = FinnNetworkLab; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Finn Network Lab"; CODE_SIGN_ENTITLEMENTS = FinnNetworkLab/FinnNetworkLab.entitlements; ENABLE_APP_SANDBOX = YES; SWIFT_VERSION = 5.9; CODE_SIGN_STYLE = Automatic; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; }; name = Debug; };
+  B02EC29D72E8B9EDCED9722C = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = pro.fshot.FinnNetworkLab; PRODUCT_NAME = FinnNetworkLab; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Finn Network Lab"; CODE_SIGN_ENTITLEMENTS = FinnNetworkLab/FinnNetworkLab.entitlements; ENABLE_APP_SANDBOX = YES; SWIFT_VERSION = 5.9; CODE_SIGN_STYLE = Automatic; }; name = Release; };
+  117149896155EB71C4767884 = { isa = XCConfigurationList; buildConfigurations = (B1CC8FE5176142122794FE0A, 04B4BC04B31BF516654A484A); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  5BA2ED2C3D2E14E62AB7E756 = { isa = XCConfigurationList; buildConfigurations = (9295F0E992D28689955FBB7A, B02EC29D72E8B9EDCED9722C); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ };
+ rootObject = 46F86FAA6BBF9AC94A7E4595;
+}
