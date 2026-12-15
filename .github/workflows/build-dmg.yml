@@ -1,0 +1,36 @@
+name: Build macOS DMG
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build App
+        run: |
+          xcodebuild \
+            -project "FinnNetworkLab 2/FinnNetworkLab.xcodeproj" \
+            -scheme FinnNetworkLab \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package DMG
+        run: |
+          mkdir -p dmg-content
+          cp -R "build/Build/Products/Release/FinnNetworkLab.app" dmg-content/
+          ln -s /Applications dmg-content/Applications
+          hdiutil create -volname "Finn Network Lab" \
+            -srcfolder dmg-content \
+            -ov -format UDZO FinnNetworkLab.dmg
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: FinnNetworkLab-DMG
+          path: FinnNetworkLab.dmg
