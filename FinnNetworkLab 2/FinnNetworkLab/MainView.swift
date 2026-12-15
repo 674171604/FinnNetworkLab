@@ -66,11 +66,39 @@ struct MainView: View {
                     Spacer()
                     if model.running { ProgressView().controlSize(.small) }
                 }
-                if model.running { Text(model.progress).font(.callout).foregroundStyle(.secondary) }
+                VStack(alignment: .leading, spacing: 12) {
+                    Button { model.test() } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "speedometer").font(.title2)
+                            Text(model.running ? "正在检测当前网络" : "开始新一轮网络检测").font(.headline)
+                            Spacer()
+                            Image(systemName: "arrow.right.circle.fill")
+                        }.padding(12).frame(maxWidth: .infinity)
+                    }.buttonStyle(.borderedProminent).controlSize(.large).tint(.blue).disabled(model.running)
+                    Text(model.running ? model.progress : "切换节点后点击此处；每轮重新建立连接，不复用上次结果。").font(.callout).foregroundStyle(.secondary)
+                    if model.running {
+                        ProgressView()
+                        if let live = model.liveIdentity {
+                            Text(live.ip ?? "未知").font(.system(size: 30, weight: .bold, design: .monospaced)).textSelection(.enabled)
+                            Text("\(live.country ?? "未知") · \(live.city ?? "未知") · \(live.asn ?? "未知")").foregroundStyle(.secondary)
+                            if let previous = model.previousIP {
+                                Text(previous == live.ip ? "与上轮出口相同（不同节点可能共用出口）" : "出口已变化 · 上轮 \(previous)").font(.callout).foregroundStyle(previous == live.ip ? Color.orange : Color.green)
+                            }
+                        }
+                        if let audit = model.liveAudit {
+                            ForEach(audit.evidence.filter { $0.source.contains("ipify") }) { item in
+                                Text("\(item.source)：\(item.ip ?? "未连通或未测得")").font(.caption).textSelection(.enabled)
+                            }
+                        }
+                        if let median = Scoring.percentile(model.liveLatencies, 0.5) {
+                            Text("实时 HTTP 中位延迟：\(Int(median)) ms · \(model.liveLatencies.count) 个有效样本").font(.callout.monospacedDigit())
+                        }
+                    }
+                }.padding(18).glassPanel()
                 if let sample = model.latest {
                     HStack(spacing: 16) {
                         VStack(alignment: .leading, spacing: 10) {
-                            Label("HTTP 公网出口 IPv4 / IPv6", systemImage: "globe.americas.fill").font(.subheadline).foregroundStyle(.secondary)
+                            Label("当前 HTTP 公网出口", systemImage: "globe.americas.fill").font(.subheadline).foregroundStyle(.secondary)
                             Text(sample.ip).font(.system(size: 31, weight: .semibold, design: .rounded)).textSelection(.enabled)
                             Text("\(sample.country) · \(sample.city)").font(.title3)
                             Text("\(sample.asn)  ·  \(sample.isp)").foregroundStyle(.secondary)
@@ -201,8 +229,8 @@ struct MainView: View {
                         Spacer()
                         Button("查看历史对比") { screen = .history }
                     }.font(.callout)
-                } else {
-                    ContentUnavailableView("准备检测当前网络", systemImage: "network", description: Text("不需要机场订阅。保持当前代理连接，点击右上角「开始检测」。"))
+                } else if !model.running {
+                    ContentUnavailableView("准备检测当前网络", systemImage: "network", description: Text("不需要机场订阅。保持当前代理连接，点击上方「开始新一轮网络检测」。"))
                         .frame(maxWidth: .infinity, minHeight: 280).glassPanel()
                 }
             }.padding(26).frame(maxWidth: 1050)
